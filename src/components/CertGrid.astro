@@ -1,0 +1,62 @@
+---
+import type { Certification } from "../data/profile";
+interface Props { items: Certification[]; compact?: boolean }
+const { items, compact = false } = Astro.props;
+---
+<div class:list={["grid", { compact }]}>
+  {items.map((c) => {
+    const Tag = c.url ? "a" : "div";
+    return (
+      <Tag
+        class:list={["card", c.status.toLowerCase(), { link: !!c.url }]}
+        href={c.url || undefined}
+        target={c.url ? "_blank" : undefined}
+        rel={c.url ? "noopener" : undefined}
+        style={`--c:${c.color}`}
+      >
+        <span class="top">
+          {c.badge
+            ? <img src={c.badge} alt="" width="58" height="58" class="img" />
+            : <span class="hex" aria-hidden="true"><span class="inner">{c.short}</span></span>}
+          <span class:list={["status", c.status.toLowerCase()]}>
+            <span class="dot"></span>{c.status === "Earlier" ? "earned" : c.status === "Planned" ? "in progress" : "active"}
+          </span>
+        </span>
+        <strong class="name">{c.name}</strong>
+        <span class="issuer">{c.issuer}</span>
+        {!compact && (
+          <span class="meta">
+            {c.issued && <span><span class="k">issued</span> {c.issued}</span>}
+            {c.expires && <span><span class="k">{c.status === "Active" ? "valid to" : "expired"}</span> {c.expires}</span>}
+            {c.credentialId && <span><span class="k">id</span> {c.credentialId}</span>}
+          </span>
+        )}
+        {c.url && <span class="verify">verify credential ↗</span>}
+      </Tag>
+    );
+  })}
+</div>
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--surface), var(--bg-2)); color: var(--fg); overflow: hidden; transition: transform .2s, border-color .2s, box-shadow .2s; }
+  .card::before { content: ""; position: absolute; inset: -40% 40% 60% -40%; background: radial-gradient(circle, var(--c), transparent 70%); opacity: .18; pointer-events: none; }
+  .card:hover { transform: translateY(-3px); border-color: var(--line-2); box-shadow: 0 12px 40px -18px var(--c); text-decoration: none; }
+  .card.planned { border-style: dashed; background: transparent; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .hex { width: 58px; height: 64px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--c); display: grid; place-items: center; filter: drop-shadow(0 0 14px var(--c)); }
+  .hex .inner { width: 52px; height: 58px; clip-path: inherit; background: #070c17; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: .66rem; color: #fff; text-align: center; letter-spacing: .02em; }
+  .planned .hex { opacity: .5; }
+  .name { font-family: var(--display); font-size: 1.02rem; line-height: 1.3; }
+  .issuer { color: var(--muted); font-size: .85rem; }
+  .meta { display: flex; flex-direction: column; gap: 1px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2); font-family: var(--mono); font-size: .74rem; color: var(--fg); }
+  .k { color: var(--dim); display: inline-block; min-width: 64px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+  .status.active { color: var(--accent); }
+  .status.active .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 2s infinite; }
+  .status.planned { color: var(--warn); }
+  .status.planned .dot { background: var(--warn); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .verify { margin-top: 10px; font-family: var(--mono); font-size: .75rem; color: var(--accent); }
+  .compact { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+</style>

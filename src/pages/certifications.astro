@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+import CertGrid from "../components/CertGrid.astro";
+import Traceroute from "../components/Traceroute.astro";
+import { certifications, certGroups } from "../data/profile";
+const active = certifications.filter((c) => c.status === "Active").length;
+const earned = certifications.filter((c) => c.status !== "Planned").length;
+const groupIcon: Record<string, string> = { "AI & Architecture": "◆", "Cloud": "☁", "Security": "⛨", "Networking": "⌘" };
+---
+<Base title="Certifications" description="Certifications across AI, enterprise architecture, cloud, security and networking.">
+  <section class="wrap page-head">
+    <p class="eyebrow">ls ./certifications</p>
+    <h1>Certifications</h1>
+    <p class="muted lead">{earned} earned, {active} active, spanning AI, enterprise architecture, cloud, security and networking.</p>
+    <nav class="jump mono">
+      {certGroups.map((g) => <a href={`#${g.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{groupIcon[g]} {g} <span>{certifications.filter((c) => c.group === g).length}</span></a>)}
+    </nav>
+  </section>
+
+  {certGroups.map((g, i) => {
+    const items = certifications.filter((c) => c.group === g);
+    return items.length > 0 && (
+      <section class="section wrap" id={g.toLowerCase().replace(/[^a-z]+/g, "-")}>
+        <p class="eyebrow">0{i + 1} // {g.toLowerCase()}</p>
+        <h2>{g}</h2>
+        <CertGrid items={items} />
+      </section>
+    );
+  })}
+
+  <section class="section wrap">
+    <p class="eyebrow">timeline</p>
+    <h2>In order</h2>
+    <Traceroute />
+  </section>
+</Base>
+<style>
+  .page-head { padding-top: 64px; }
+  .lead { font-size: 1.1rem; max-width: 620px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .jump a { font-size: .82rem; color: var(--fg); border: 1px solid var(--line-2); background: var(--surface); padding: 7px 14px; border-radius: 8px; }
+  .jump a:hover { border-color: var(--accent); text-decoration: none; }
+  .jump span { color: var(--accent); margin-left: 4px; }
+</style>

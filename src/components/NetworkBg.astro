@@ -1,0 +1,73 @@
+---
+// Animated network-topology background: drifting nodes with links and travelling packets.
+---
+<canvas class="net" aria-hidden="true"></canvas>
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>("canvas.net");
+  if (canvas) {
+    const ctx = canvas.getContext("2d")!;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    type N = { x: number; y: number; vx: number; vy: number; r: number };
+    let nodes: N[] = [];
+    let packets: { a: number; b: number; t: number; s: number }[] = [];
+    const LINK = 150;
+
+    function resize() {
+      const rect = canvas!.parentElement!.getBoundingClientRect();
+      w = rect.width; h = rect.height;
+      canvas!.width = w * dpr; canvas!.height = h * dpr;
+      canvas!.style.width = w + "px"; canvas!.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(70, (w * h) / 14000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25,
+        r: Math.random() < .12 ? 2.6 : 1.4,
+      }));
+      packets = [];
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, w, h);
+      for (const n of nodes) {
+        if (!reduce) { n.x += n.vx; n.y += n.vy; }
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK) {
+            ctx.strokeStyle = `rgba(91,140,255,${(1 - d / LINK) * .22})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            if (!reduce && packets.length < 14 && Math.random() < .0006) packets.push({ a: i, b: j, t: 0, s: .006 + Math.random() * .01 });
+          }
+        }
+      }
+      for (const n of nodes) {
+        ctx.fillStyle = n.r > 2 ? "rgba(62,230,193,.9)" : "rgba(127,140,166,.6)";
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+      }
+      packets = packets.filter((p) => p.t <= 1);
+      for (const p of packets) {
+        p.t += p.s;
+        const a = nodes[p.a], b = nodes[p.b];
+        const x = a.x + (b.x - a.x) * p.t, y = a.y + (b.y - a.y) * p.t;
+        ctx.fillStyle = "rgba(62,230,193,1)";
+        ctx.shadowColor = "rgba(62,230,193,.9)"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    resize(); frame();
+    window.addEventListener("resize", () => { resize(); if (reduce) frame(); });
+  }
+</script>
+<style>
+  .net { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+</style>

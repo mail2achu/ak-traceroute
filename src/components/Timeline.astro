@@ -1,0 +1,44 @@
+---
+import type { TimelineEntry } from "../data/profile";
+interface Props { items: TimelineEntry[] }
+const { items } = Astro.props;
+---
+<ol class="tl">
+  {items.map((t, i) => (
+    <li class:list={[t.type.toLowerCase(), { now: i === 0 }]}>
+      <div class="rail"><span class="node"></span></div>
+      <div class="panel card">
+        <div class="meta mono">
+          <span class="date">{t.date}</span>
+          <span class="tag">{t.type}</span>
+        </div>
+        <h3>{t.title}</h3>
+        {t.org && <p class="org mono">@ {t.org}</p>}
+        <p class="desc">{t.description}</p>
+        {(t.verifyUrl || t.postUrl) && (
+          <p class="actions mono">
+            {t.verifyUrl && <a href={t.verifyUrl} target="_blank" rel="noopener">verify ↗</a>}
+            {t.postUrl && <a href={t.postUrl}>read the story →</a>}
+          </p>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>
+<style>
+  .tl { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; grid-template-columns: 28px 1fr; gap: 16px; }
+  .rail { position: relative; display: flex; justify-content: center; }
+  .rail::before { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(var(--line-2), var(--line)); }
+  li:first-child .rail::before { top: 26px; }
+  li:last-child .rail::before { bottom: calc(100% - 26px); }
+  .node { position: relative; margin-top: 20px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line-2); }
+  li.now .node { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+  li.role .node { border-color: var(--accent-2); }
+  .card { padding: 18px 22px; margin-bottom: 14px; }
+  .meta { display: flex; gap: 12px; align-items: center; font-size: .78rem; margin-bottom: 6px; }
+  .date { color: var(--muted); }
+  .org { margin: 2px 0 0; color: var(--accent-2); font-size: .84rem; }
+  .desc { margin: 8px 0 0; color: var(--muted); }
+  .actions { display: flex; gap: 18px; margin: 10px 0 0; font-size: .8rem; }
+</style>

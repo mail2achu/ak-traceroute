@@ -1,0 +1,60 @@
+---
+// Career shown as a traceroute: each certification is a "hop", oldest first.
+import { certifications, profile } from "../data/profile";
+const M: Record<string, number> = { Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11 };
+const when = (s?: string) => { if (!s) return Infinity; const [m, y] = s.split(" "); return +y * 12 + (M[m] ?? 0); };
+const hops = [...certifications].sort((a, b) => when(a.issued) - when(b.issued));
+const target = `${profile.shortName.toLowerCase()}.architect`;
+const next = certifications.find((c) => c.status === "Planned");
+---
+<div class="term panel">
+  <div class="tbar"><span></span><span></span><span></span><em>career — trace</em></div>
+  <div class="body mono">
+    <p class="cmd"><span class="ps">$</span> traceroute --career {target}</p>
+    <p class="dim">traceroute to {target}, {hops.length} hops max, 10+ years</p>
+    <ol>
+      {hops.map((c, i) => (
+        <li class={c.status.toLowerCase()} style={`--c:${c.color}`}>
+          <span class="n">{String(i + 1).padStart(2, " ")}</span>
+          <span class="when">{c.issued ?? "  next  "}</span>
+          <span class="node"><i></i><b>{c.short}</b></span>
+          <span class="what">{c.name}</span>
+          <span class="ms">{c.status === "Planned" ? "* * *" : c.status === "Active" ? "active" : "ok"}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="dim">route complete.{next && <> next hop: <span class="warn">{next.short} · {next.name}</span></>}<span class="cursor">▍</span></p>
+  </div>
+</div>
+<style>
+  .term { overflow: hidden; }
+  .tbar { display: flex; gap: 7px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.02); }
+  .tbar span { width: 11px; height: 11px; border-radius: 50%; background: var(--line-2); }
+  .tbar span:nth-child(1) { background: #ff5f57; } .tbar span:nth-child(2) { background: #febc2e; } .tbar span:nth-child(3) { background: #28c840; }
+  .tbar em { margin-left: 10px; font-style: normal; font-family: var(--mono); font-size: .75rem; color: var(--dim); }
+  .body { padding: 20px 22px 22px; font-size: .84rem; overflow-x: auto; }
+  .body p { margin: 0 0 6px; }
+  .ps { color: var(--accent); }
+  .dim { color: var(--dim); }
+  .warn { color: var(--warn); }
+  .cursor { color: var(--accent); animation: blink 1.1s steps(1) infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+  ol { list-style: none; padding: 0; margin: 14px 0 14px; position: relative; }
+  li { display: grid; grid-template-columns: 26px 78px 92px 1fr 60px; align-items: center; gap: 10px; padding: 7px 0; white-space: nowrap; position: relative; }
+  li:hover { background: rgba(255,255,255,.025); }
+  .n { color: var(--dim); text-align: right; }
+  .when { color: var(--muted); }
+  .node { display: flex; align-items: center; gap: 8px; position: relative; }
+  .node i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); flex: none; position: relative; z-index: 1; }
+  li:not(:last-child) .node i::after { content: ""; position: absolute; left: 4px; top: 10px; width: 2px; height: 28px; background: linear-gradient(var(--c), var(--line-2)); }
+  .node b { font-weight: 700; color: var(--fg); }
+  .what { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+  .ms { text-align: right; color: var(--dim); }
+  li.active .ms { color: var(--accent); }
+  li.planned .ms, li.planned .when { color: var(--warn); }
+  li.planned .node i { background: transparent; border: 1px dashed var(--warn); box-shadow: none; }
+  @media (max-width: 720px) {
+    li { grid-template-columns: 22px 70px 80px 50px; }
+    .what { display: none; }
+  }
+</style>

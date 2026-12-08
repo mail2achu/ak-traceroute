@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import Timeline from "../components/Timeline.astro";
+import { profile, skillGroups, timeline } from "../data/profile";
+---
+<Base title="About">
+  <section class="wrap narrow intro">
+    <p class="eyebrow">about // README.md</p>
+    <div class="top">
+      <img src={profile.photo} alt={`Photo of ${profile.name}`} width="120" height="120" class="photo" />
+      <div>
+        <h1>Hi, I'm <span class="grad">{profile.name.split(" ")[0]}</span>.</h1>
+        <p class="mono small muted">{profile.role}</p>
+      </div>
+    </div>
+    {profile.aboutParagraphs.map((p) => <p class="para">{p}</p>)}
+
+    <div class="panel facts mono">
+      <div><span class="k">location</span><span>{profile.location}</span></div>
+      <div><span class="k">linkedin</span><a href={profile.links.linkedin} target="_blank" rel="noopener">/in/{profile.links.linkedin.split("/in/")[1]}</a></div>
+      {profile.links.github && <div><span class="k">github</span><a href={profile.links.github}>{profile.links.github.replace("https://", "")}</a></div>}
+      {profile.email && <div><span class="k">email</span><a href={`mailto:${profile.email}`}>{profile.email}</a></div>}
+      <div><span class="k">certs</span><a href="/certifications">./certifications →</a></div>
+    </div>
+  </section>
+
+  <section class="section wrap narrow">
+    <p class="eyebrow">git log --career</p>
+    <h2>Career journey</h2>
+    <Timeline items={timeline} />
+  </section>
+
+  <section class="section wrap narrow">
+    <p class="eyebrow">stack</p>
+    <h2>Skills</h2>
+    {Object.entries(skillGroups).map(([g, items]) => (
+      <div class="group">
+        <p class="mono small g">{g}</p>
+        <ul class="chips">{items.map((s) => <li class="chip">{s}</li>)}</ul>
+      </div>
+    ))}
+  </section>
+</Base>
+<style>
+  .intro { padding-top: 64px; }
+  .top { display: flex; gap: 24px; align-items: center; margin-bottom: 18px; }
+  .top h1 { margin: 0 0 4px; }
+  .photo { border-radius: 18px; border: 1px solid var(--line-2); box-shadow: var(--glow); flex: none; object-fit: cover; }
+  .para { color: var(--fg); font-size: 1.06rem; }
+  .facts { margin-top: 28px; padding: 6px 0; font-size: .86rem; }
+  .facts div { display: grid; grid-template-columns: 110px 1fr; padding: 10px 20px; border-top: 1px solid var(--line); }
+  .facts div:first-child { border-top: 0; }
+  .k { color: var(--dim); }
+  .group { margin-bottom: 18px; }
+  .g { color: var(--accent); margin: 0 0 8px; }
+  @media (max-width: 560px) { .top { flex-direction: column; align-items: flex-start; } }
+</style>
