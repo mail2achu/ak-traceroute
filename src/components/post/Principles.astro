@@ -1,0 +1,36 @@
+---
+// Three design principles as icon cards.
+const items = [
+  { icon: "lock", t: "Never invent a price", d: "Approved sources only. Anything not in the approved price list is marked “not priced”, never guessed." },
+  { icon: "target", t: "Answer only what's asked", d: "Ask for a quick number, get a quick number. No padding, no unrequested extras." },
+  { icon: "code", t: "Instructions are code", d: "Versioned, tested before every release, and rewritten cleanly when requirements change." },
+];
+---
+<div class="pr">
+  {items.map((p, i) => (
+    <div class="card">
+      <div class="top">
+        <svg viewBox="0 0 40 40" class="ic" aria-hidden="true">
+          {p.icon === "lock" && <><rect x="9" y="18" width="22" height="16" rx="3"/><path d="M14 18v-5a6 6 0 0 1 12 0v5"/><circle cx="20" cy="26" r="2" class="f"/></>}
+          {p.icon === "target" && <><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="7"/><circle cx="20" cy="20" r="2" class="f"/></>}
+          {p.icon === "code" && <><path d="M15 12 7 20l8 8M25 12l8 8-8 8"/><path d="M22 9 18 31" class="acc"/></>}
+        </svg>
+        <span class="num mono">0{i + 1}</span>
+      </div>
+      <h4>{p.t}</h4>
+      <p>{p.d}</p>
+    </div>
+  ))}
+</div>
+<style>
+  .pr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card { border: 1px solid var(--line-2); border-radius: 12px; padding: 16px; background: #0a1120; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .ic { width: 40px; height: 40px; fill: none; stroke: #5b8cff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(91,140,255,.4)); }
+  .ic .f { fill: #3ee6c1; stroke: none; }
+  .ic .acc { stroke: #3ee6c1; }
+  .num { color: var(--dim); font-size: .75rem; }
+  h4 { font-family: var(--display); font-size: 1.02rem; margin: 12px 0 6px; color: var(--fg); }
+  p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+  @media (max-width: 680px) { .pr { grid-template-columns: 1fr; } }
+</style>

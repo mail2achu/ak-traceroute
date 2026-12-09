@@ -1,0 +1,108 @@
+---
+// Draft-to-client workflow, following the 2026 human-in-the-loop quoting pattern:
+// intake → AI draft → automated guardrails → risk-based routing → human approval → client,
+// with reviewer feedback flowing back into the system.
+---
+<svg viewBox="0 0 880 380" role="img" aria-label="Workflow from AI draft to client. Agents read the input and draft the quote. Automated guardrails check approved prices, totals and policy. Standard quotes go to a pre-sales review; flagged items or exceptions are escalated to an expert. A person approves before anything is sent to the client, and reviewer feedback improves the agents.">
+  <defs>
+    <marker id="rg-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3ee6c1"/></marker>
+    <marker id="rg-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#f5b74f"/></marker>
+    <marker id="rg-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5b8cff"/></marker>
+  </defs>
+
+  <!-- lane labels -->
+  <text x="0" y="14" class="lane">AI · MINUTES</text>
+  <text x="300" y="14" class="lane">AUTOMATED GUARDRAILS</text>
+  <text x="586" y="14" class="lane">PEOPLE · ACCOUNTABLE</text>
+  <path d="M292 24v250M572 24v250" class="sep" />
+
+  <!-- 1 intake -->
+  <g transform="translate(0 112)">
+    <rect width="122" height="96" rx="12" class="box ai" />
+    <g transform="translate(14 14)" class="ic"><path d="M2 2h18v22H2z"/><path d="M6 8h10M6 13h10M6 18h6"/></g>
+    <text x="14" y="62" class="t">Intake</text>
+    <text x="14" y="80" class="s">reads any input</text>
+  </g>
+  <path d="M124 160h28" class="w" marker-end="url(#rg-b)" />
+  <!-- 2 draft -->
+  <g transform="translate(154 112)">
+    <rect width="122" height="96" rx="12" class="box ai" />
+    <g transform="translate(14 12)" class="ic"><path d="M12 0 24 7v14L12 28 0 21V7z"/><circle cx="12" cy="14" r="3" class="f"/></g>
+    <text x="14" y="62" class="t">AI draft</text>
+    <text x="14" y="80" class="s">quote + proposal</text>
+  </g>
+  <path d="M278 160h30" class="w" marker-end="url(#rg-b)" />
+
+  <!-- 3 guardrails -->
+  <g transform="translate(310 74)">
+    <rect width="248" height="172" rx="12" class="box auto" />
+    <g transform="translate(14 14)" class="ic"><path d="M12 0 24 5v9c0 8-5 13-12 15C5 27 0 22 0 14V5z"/><path d="m7 14 4 4 7-8" class="ok"/></g>
+    <text x="48" y="30" class="t">Guardrail checks</text>
+    <text x="14" y="62" class="li">✓ approved prices only</text>
+    <text x="14" y="84" class="li">✓ totals by code, not by AI</text>
+    <text x="14" y="106" class="li">✓ business & policy rules</text>
+    <text x="14" y="128" class="li">✓ nothing unidentified is priced</text>
+    <text x="14" y="156" class="s">deterministic · repeatable</text>
+  </g>
+
+  <!-- routing -->
+  <path d="M560 130 C 576 130, 576 82, 598 82" class="w" marker-end="url(#rg-a)" />
+  <path d="M560 190 C 576 190, 576 238, 598 238" class="w warn" marker-end="url(#rg-w)" />
+  <text x="586" y="66" class="tag" text-anchor="middle">pass</text>
+  <text x="586" y="266" class="tag warn-t" text-anchor="middle">flag</text>
+
+  <!-- 4a standard review -->
+  <g transform="translate(600 46)">
+    <rect width="166" height="72" rx="12" class="box human" />
+    <g transform="translate(12 14)" class="ic g"><circle cx="9" cy="7" r="6"/><path d="M0 28c1-8 5-11 9-11s8 3 9 11"/></g>
+    <text x="40" y="30" class="t sm">Pre-sales review</text>
+    <text x="40" y="50" class="s">checks every number</text>
+  </g>
+  <!-- 4b escalation -->
+  <g transform="translate(600 202)">
+    <rect width="166" height="72" rx="12" class="box esc" />
+    <g transform="translate(12 14)" class="ic w2"><path d="M11 1 22 21H0z"/><path d="M11 9v5M11 17v.5"/></g>
+    <text x="40" y="30" class="t sm">Expert escalation</text>
+    <text x="40" y="50" class="s">exceptions & unknowns</text>
+  </g>
+
+  <!-- 5 approve & send -->
+  <path d="M768 82 C 782 82, 782 140, 788 150" class="w" marker-end="url(#rg-a)" />
+  <path d="M768 238 C 782 238, 782 180, 788 170" class="w" marker-end="url(#rg-a)" />
+  <g transform="translate(784 118)">
+    <rect width="96" height="84" rx="12" class="box client" />
+    <g transform="translate(36 12)" class="ic g"><rect x="0" y="4" width="24" height="17" rx="3"/><path d="m0 6 12 9 12-9"/></g>
+    <text x="48" y="54" class="t sm" text-anchor="middle">Approve</text>
+    <text x="48" y="72" class="s" text-anchor="middle">→ client</text>
+  </g>
+
+  <!-- feedback loop -->
+  <path d="M832 206 C 832 340, 540 340, 420 340 S 215 340, 215 212" class="fb" marker-end="url(#rg-b)" />
+  <rect x="300" y="326" width="260" height="26" rx="13" class="pill" />
+  <text x="430" y="343" class="s fbt" text-anchor="middle">↺ reviewer feedback improves the agents</text>
+</svg>
+<style>
+  .lane { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; fill: var(--dim); }
+  .sep { stroke: #1b2840; stroke-dasharray: 2 6; }
+  .box { fill: #0a1120; stroke: #26385a; }
+  .box.ai { stroke: rgba(91,140,255,.55); }
+  .box.auto { stroke-dasharray: 5 4; stroke: #3a4f75; }
+  .box.human { stroke: rgba(62,230,193,.6); }
+  .box.esc { stroke: rgba(245,183,79,.6); }
+  .box.client { stroke: #3ee6c1; fill: #0b1a22; filter: drop-shadow(0 0 12px rgba(62,230,193,.35)); }
+  .ic { fill: none; stroke: #5b8cff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ic.g { stroke: #3ee6c1; } .ic.w2 { stroke: #f5b74f; }
+  .ic .f { fill: #3ee6c1; stroke: none; } .ic .ok { stroke: #3ee6c1; }
+  .t { font-family: var(--display); font-size: 15px; font-weight: 600; fill: var(--fg); }
+  .t.sm { font-size: 13.5px; }
+  .s { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+  .li { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .tag { font-family: var(--mono); font-size: 10px; fill: #3ee6c1; }
+  .warn-t { fill: #f5b74f; }
+  .w { fill: none; stroke: #3ee6c1; stroke-width: 1.6; stroke-dasharray: 3 5; animation: flow 1.2s linear infinite; }
+  .w.warn { stroke: #f5b74f; }
+  .fb { fill: none; stroke: #5b8cff; stroke-width: 1.4; stroke-dasharray: 2 6; opacity: .8; animation: flow 1.6s linear infinite; }
+  .pill { fill: #070c17; stroke: #26385a; }
+  .fbt { fill: #8fb0ff; }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
+</style>

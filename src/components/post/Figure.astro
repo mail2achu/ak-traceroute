@@ -1,0 +1,25 @@
+---
+// Wrapper for diagrams inside posts: dark panel, optional caption, wider than the text column.
+interface Props { caption?: string; label?: string }
+const { caption, label } = Astro.props;
+---
+<figure class="fig">
+  {label && <p class="fig-label">{label}</p>}
+  <p class="swipe">swipe sideways →</p>
+  <div class="fig-body"><slot /></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+  .fig { margin: 2.2rem -40px; padding: 22px 24px 18px; border: 1px solid var(--line); border-radius: 16px; background: radial-gradient(500px 180px at 100% 0%, rgba(62,230,193,.07), transparent), linear-gradient(180deg, var(--surface), var(--bg-2)); }
+  .fig-label { margin: 0 0 14px; font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
+  .fig-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .fig-body > :global(svg) { display: block; width: 100%; height: auto; }
+  .swipe { display: none; }
+  figcaption { margin-top: 12px; font-size: .84rem; color: var(--muted); text-align: center; }
+  @media (max-width: 860px) { .fig { margin: 2rem 0; padding: 16px 14px 14px; } }
+  @media (max-width: 640px) {
+    .fig-body > :global(svg) { min-width: 640px; }
+    .swipe:has(+ .fig-body > svg) { display: block; }
+  }
+  .swipe { font-family: var(--mono); font-size: .7rem; color: var(--dim); margin: -6px 0 10px; }
+</style>

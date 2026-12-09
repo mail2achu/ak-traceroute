@@ -1,0 +1,56 @@
+---
+// Release loop: change → test set → rules grader → pilot → release (→ back to change).
+const steps = [
+  { t: "Change", s: "edit versioned instructions" },
+  { t: "Test set", s: "20+ evaluation cases" },
+  { t: "Rules grader", s: "custom business checks" },
+  { t: "Pilot", s: "small user group first" },
+  { t: "Release", s: "company-wide" },
+];
+const cx = 400, cy = 190, r = 140;
+const pts = steps.map((_, i) => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / steps.length;
+  return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+});
+---
+<svg viewBox="0 -24 800 410" role="img" aria-label="Release loop: change the instructions, run a test set of more than 20 cases, check with a business-rules grader, pilot with a small group, then release company-wide, and repeat.">
+  <defs>
+    <marker id="el-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3ee6c1"/></marker>
+  </defs>
+  <circle cx={cx} cy={cy} r={r} class="ring" />
+  <circle cx={cx} cy={cy} r={r} class="ring-run" />
+  <text x={cx} y={cy - 6} text-anchor="middle" class="mid">before every</text>
+  <text x={cx} y={cy + 16} text-anchor="middle" class="mid b">release</text>
+  {pts.map((p, i) => {
+    const n = pts[(i + 1) % pts.length];
+    const mx = (p.x + n.x) / 2, my = (p.y + n.y) / 2;
+    const ox = (mx - cx) * 0.22, oy = (my - cy) * 0.22;
+    return <path d={`M${p.x} ${p.y} Q ${mx + ox} ${my + oy} ${n.x} ${n.y}`} class="arc" marker-end="url(#el-a)" />;
+  })}
+  {pts.map((p, i) => {
+    const right = p.x >= cx + 10, left = p.x <= cx - 10;
+    const tx = right ? p.x + 22 : left ? p.x - 22 : p.x;
+    const anchor = right ? "start" : left ? "end" : "middle";
+    const ty = !right && !left ? p.y - 42 : p.y - 2;
+    return (
+      <g>
+        <circle cx={p.x} cy={p.y} r="15" class="node" />
+        <text x={p.x} y={p.y + 4} text-anchor="middle" class="n">{i + 1}</text>
+        <text x={tx} y={ty} text-anchor={anchor} class="t">{steps[i].t}</text>
+        <text x={tx} y={ty + 16} text-anchor={anchor} class="s">{steps[i].s}</text>
+      </g>
+    );
+  })}
+</svg>
+<style>
+  .ring { fill: none; stroke: #1b2840; stroke-width: 16; }
+  .ring-run { fill: none; stroke: #3ee6c1; stroke-width: 2; stroke-dasharray: 4 10; opacity: .5; animation: spin 2.5s linear infinite; }
+  @keyframes spin { to { stroke-dashoffset: -56; } }
+  .arc { fill: none; stroke: transparent; }
+  .node { fill: #070c17; stroke: #3ee6c1; stroke-width: 2; filter: drop-shadow(0 0 8px rgba(62,230,193,.6)); }
+  .n { font-family: var(--mono); font-size: 12px; font-weight: 700; fill: var(--fg); }
+  .t { font-family: var(--display); font-size: 15px; font-weight: 600; fill: var(--fg); }
+  .s { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
+  .mid { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
+  .mid.b { font-size: 18px; font-weight: 700; fill: var(--accent); }
+</style>

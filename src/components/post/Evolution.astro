@@ -1,0 +1,39 @@
+---
+// Stage 1 → Stage 2 → Roadmap.
+const stages = [
+  { tag: "stage 1", t: "Single Copilot agent", items: ["Microsoft 365 Copilot agent", "Structured instructions", "Pricing & service catalogue as knowledge"], state: "done" },
+  { tag: "stage 2", t: "Multi-agent system", items: ["Rebuilt in Copilot Studio", "Coordinator + 5 specialist agents + workflows", "Code interpreter for totals", "Brand-template proposals", "Automated evaluation before release"], state: "now" },
+  { tag: "next", t: "Roadmap", items: ["Deterministic pricing via Power Automate", "CRM integration", "Live price list from SharePoint", "Direct export to the standard quote format"], state: "next" },
+];
+---
+<ol class="ev">
+  {stages.map((s) => (
+    <li class={s.state}>
+      <div class="dot"><span></span></div>
+      <p class="stg mono">{s.tag}{s.state === "now" && " · in production"}</p>
+      <h4>{s.t}</h4>
+      <ul>{s.items.map((i) => <li>{i}</li>)}</ul>
+    </li>
+  ))}
+</ol>
+<style>
+  .ev { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: relative; }
+  .ev::before { content: ""; position: absolute; top: 10px; left: 10px; right: 10px; height: 2px; background: linear-gradient(90deg, #3ee6c1, #5b8cff 60%, #26385a); }
+  .ev > li { position: relative; padding-top: 34px; }
+  .dot { position: absolute; top: 0; left: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); border: 2px solid #26385a; display: grid; place-items: center; }
+  .dot span { width: 8px; height: 8px; border-radius: 50%; background: #26385a; }
+  .done .dot { border-color: #3ee6c1; } .done .dot span { background: #3ee6c1; }
+  .now .dot { border-color: #5b8cff; box-shadow: 0 0 14px #5b8cff; } .now .dot span { background: #5b8cff; animation: p 2s infinite; }
+  .next .dot { border-style: dashed; border-color: #f5b74f; }
+  @keyframes p { 50% { opacity: .3; } }
+  .stg { margin: 0; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  .next .stg { color: var(--warn); }
+  h4 { font-family: var(--display); margin: 4px 0 8px; font-size: 1.05rem; color: var(--fg); }
+  ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: .86rem; line-height: 1.55; }
+  ul li::marker { color: var(--dim); }
+  @media (max-width: 680px) {
+    .ev { grid-template-columns: 1fr; }
+    .ev::before { top: 10px; bottom: 10px; left: 10px; right: auto; width: 2px; height: auto; background: linear-gradient(#3ee6c1, #5b8cff 60%, #26385a); }
+    .ev > li { padding: 0 0 0 36px; }
+  }
+</style>

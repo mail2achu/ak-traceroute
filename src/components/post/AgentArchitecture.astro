@@ -1,0 +1,87 @@
+---
+// Coordinator + five specialist agents, grounded on approved knowledge and tools.
+const agents = [
+  { k: "01", t: "Fast Estimate", s: "numbers on live calls" },
+  { k: "02", t: "Service Advisor", s: "right services" },
+  { k: "03", t: "Pricing specialist", s: "environment type A" },
+  { k: "04", t: "Pricing specialist", s: "environment type B" },
+  { k: "05", t: "Pricing specialist", s: "environment type C" },
+];
+const W = 148, G = 10, X0 = 0;
+---
+<svg viewBox="0 0 790 470" role="img" aria-label="A coordinator agent routes each request to one of five specialist agents. All agents use approved knowledge sources, a code interpreter for totals and a fixed brand template.">
+  <defs>
+    <linearGradient id="aa-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ee6c1"/><stop offset="1" stop-color="#5b8cff"/></linearGradient>
+  </defs>
+
+  <!-- user -->
+  <rect x="265" y="0" width="260" height="54" rx="12" class="box" />
+  <g transform="translate(285 13)" class="ic"><circle cx="9" cy="7" r="6"/><path d="M0 28c1-8 5-11 9-11s8 3 9 11"/></g>
+  <text x="317" y="24" class="t">Sales rep / Solution architect</text>
+  <text x="317" y="42" class="s">asks in Teams or M365 Copilot</text>
+  <path d="M395 56v40" class="line" />
+
+  <!-- coordinator -->
+  <rect x="230" y="98" width="330" height="70" rx="14" fill="#070c17" stroke="url(#aa-g)" stroke-width="2" />
+  <text x="395" y="128" text-anchor="middle" class="tl">Coordinator agent</text>
+  <text x="395" y="150" text-anchor="middle" class="s">routes each ask · answers only what was asked</text>
+
+  <!-- routes -->
+  {agents.map((_, i) => {
+    const cx = X0 + i * (W + G) + W / 2;
+    return <path d={`M395 170 C 395 200, ${cx} 196, ${cx} 226`} class="line route" />;
+  })}
+
+  <!-- specialists -->
+  {agents.map((a, i) => {
+    const x = X0 + i * (W + G);
+    return (
+      <g>
+        <rect x={x} y="228" width={W} height="96" rx="12" class="box agent" />
+        <text x={x + 14} y="252" class="k">{a.k}</text>
+        <text x={x + 14} y="278" class="t sm">{a.t}</text>
+        <text x={x + 14} y="300" class="s">{a.s}</text>
+      </g>
+    );
+  })}
+
+  <!-- grounding -->
+  <path d="M10 346h770" class="line dashed" />
+  <text x="395" y="368" text-anchor="middle" class="cap">GROUNDED ON APPROVED SOURCES ONLY</text>
+  {[
+    { x: 0, t: "Price list", s: "approved prices" },
+    { x: 158, t: "Service catalogue", s: "what we offer" },
+    { x: 316, t: "Workflows", s: "repeatable steps" },
+    { x: 474, t: "Code interpreter", s: "exact totals" },
+    { x: 632, t: "Brand template", s: "consistent deck" },
+  ].map((k, i) => (
+    <g>
+      <rect x={k.x} y="384" width={W} height="58" rx="10" class:list={["box", "kb", { tool: i > 2 }]} />
+      <g transform={`translate(${k.x + 14} ${400})`} class="ic">
+        {i <= 2 ? <><ellipse cx="9" cy="4" rx="9" ry="3.5"/><path d="M0 4v16c0 2 4 3.5 9 3.5s9-1.5 9-3.5V4M0 12c0 2 4 3.5 9 3.5s9-1.5 9-3.5"/></>
+          : i === 3 ? <path d="M6 4 0 12l6 8M14 4l6 8-6 8"/>
+          : <><rect x="0" y="0" width="22" height="16" rx="2"/><path d="M6 22h10M11 16v6"/></>}
+      </g>
+      <text x={k.x + 44} y="409" class="t xs">{k.t}</text>
+      <text x={k.x + 44} y="426" class="s">{k.s}</text>
+    </g>
+  ))}
+</svg>
+<style>
+  .box { fill: #0b1220; stroke: #26385a; }
+  .agent { transition: stroke .2s; }
+  .agent:hover { stroke: #3ee6c1; }
+  .kb.tool { stroke-dasharray: 4 4; }
+  .ic { fill: none; stroke: #5b8cff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .t { font-family: var(--display); font-size: 14px; font-weight: 600; fill: var(--fg); }
+  .t.sm { font-size: 14.5px; }
+  .t.xs { font-size: 13px; }
+  .tl { font-family: var(--display); font-size: 18px; font-weight: 600; fill: var(--fg); }
+  .s { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+  .k { font-family: var(--mono); font-size: 11px; font-weight: 700; fill: #3ee6c1; }
+  .cap { font-family: var(--mono); font-size: 10.5px; fill: var(--dim); letter-spacing: .1em; }
+  .line { fill: none; stroke: #26385a; stroke-width: 1.5; }
+  .route { stroke: #3ee6c1; stroke-opacity: .55; stroke-dasharray: 3 5; animation: flow 1.2s linear infinite; }
+  .dashed { stroke-dasharray: 2 6; }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
+</style>

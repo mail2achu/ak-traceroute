@@ -1,0 +1,84 @@
+---
+// Inputs → assistant → outputs pictogram.
+const inputs = [
+  { icon: "xls", t: "Customer environment", s: "inventory & details" },
+  { icon: "eol", t: "Requirements", s: "what the client needs" },
+  { icon: "chat", t: "Meeting notes", s: "from a client call" },
+  { icon: "txt", t: "A short description", s: "a sentence is enough" },
+];
+const outputs = [
+  { t: "Quote", s: "line items & totals" },
+  { t: "Branded proposal", s: "company template deck" },
+  { t: "Ready for review", s: "checked before the client" },
+];
+const Y0 = 72, GAP = 72;
+---
+<svg viewBox="0 0 820 420" role="img" aria-label="Customer information flows into the AI pre-sales assistant, which produces a quote and a branded proposal, ready for review.">
+  <defs>
+    <linearGradient id="qf-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee6c1"/><stop offset="1" stop-color="#5b8cff"/></linearGradient>
+    <marker id="qf-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3ee6c1"/></marker>
+    <filter id="qf-glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+
+  <text x="0" y="14" class="cap">IN · any starting point</text>
+  {inputs.map((d, i) => {
+    const y = Y0 + i * GAP;
+    return (
+      <g>
+        <rect x="0" y={y} width="250" height="50" rx="10" class="box" />
+        <g transform={`translate(14 ${y + 11})`} class="ic">
+          {d.icon === "xls" && <><rect x="0" y="0" width="22" height="28" rx="3"/><path d="M5 8h12M5 14h12M5 20h12M11 4v22"/></>}
+          {d.icon === "vm" && <><rect x="0" y="2" width="24" height="10" rx="2"/><rect x="0" y="16" width="24" height="10" rx="2"/><circle cx="5" cy="7" r="1.5" class="f"/><circle cx="5" cy="21" r="1.5" class="f"/></>}
+          {d.icon === "cloud" && <path d="M6 24h14a6 6 0 0 0 0-12 8 8 0 0 0-15 2 5 5 0 0 0 1 10z"/>}
+          {d.icon === "eol" && <><circle cx="12" cy="14" r="11"/><path d="M12 7v7l5 3"/></>}
+          {d.icon === "chat" && <path d="M2 4h22v15H10l-6 5v-5H2z"/>}
+          {d.icon === "txt" && <><path d="M3 6h20M3 12h20M3 18h13"/><path d="M19 22l3-3 2 2-3 3z"/></>}
+        </g>
+        <text x="52" y={y + 22} class="t">{d.t}</text>
+        <text x="52" y={y + 39} class="s">{d.s}</text>
+        <path d={`M252 ${y + 25} C 300 ${y + 25}, 300 205, 338 205`} class="wire" />
+      </g>
+    );
+  })}
+
+  <!-- the assistant -->
+  <g filter="url(#qf-glow)">
+    <path d="M410 110 492 157v96l-82 47-82-47v-96z" fill="#070c17" stroke="url(#qf-g)" stroke-width="2.5"/>
+  </g>
+  <path d="M410 128 476 166v78l-66 38-66-38v-78z" fill="none" stroke="#26385a" stroke-dasharray="3 5"/>
+  <text x="410" y="190" text-anchor="middle" class="hx">AI PRE-SALES</text>
+  <text x="410" y="210" text-anchor="middle" class="hx">ASSISTANT</text>
+  <text x="410" y="236" text-anchor="middle" class="hs">Teams · M365 Copilot</text>
+  <circle cx="410" cy="110" r="4" class="pulse" />
+  <text x="410" y="330" text-anchor="middle" class="s">identify → classify → recommend → price</text>
+  <text x="410" y="350" text-anchor="middle" class="s">flags what it can’t identify</text>
+
+  <text x="570" y="14" class="cap">OUT · a draft in minutes</text>
+  {outputs.map((d, i) => {
+    const y = 96 + i * 82;
+    return (
+      <g>
+        <path d={`M494 205 C 530 205, 530 ${y + 30}, 566 ${y + 30}`} class="wire out" marker-end="url(#qf-a)" />
+        <rect x="570" y={y} width="250" height="60" rx="10" class:list={["box", { warn: i === 2 }]} />
+        <text x="590" y={y + 26} class="t">{d.t}</text>
+        <text x="590" y={y + 45} class="s">{d.s}</text>
+      </g>
+    );
+  })}
+</svg>
+<style>
+  .cap { font-family: var(--mono); font-size: 11px; fill: var(--accent); letter-spacing: .08em; }
+  .box { fill: #0b1220; stroke: #26385a; }
+  .box.warn { stroke: rgba(245,183,79,.6); stroke-dasharray: 4 4; }
+  .ic { fill: none; stroke: #5b8cff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ic .f { fill: #3ee6c1; stroke: none; }
+  .t { font-family: var(--display); font-size: 14px; font-weight: 600; fill: var(--fg); }
+  .s { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
+  .hx { font-family: var(--mono); font-size: 12px; font-weight: 700; fill: var(--fg); letter-spacing: .06em; }
+  .hs { font-family: var(--mono); font-size: 9.5px; fill: var(--accent); }
+  .wire { fill: none; stroke: #26385a; stroke-width: 1.5; stroke-dasharray: 2 6; animation: flow 1.4s linear infinite; }
+  .wire.out { stroke: #3ee6c1; stroke-opacity: .7; }
+  .pulse { fill: #3ee6c1; animation: blink 2s infinite; }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
+  @keyframes blink { 50% { opacity: .25; } }
+</style>

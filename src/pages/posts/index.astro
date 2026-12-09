@@ -3,7 +3,7 @@ import Base from "../../layouts/Base.astro";
 import { getCollection } from "astro:content";
 const posts = (await getCollection("posts", ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const fmt = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+const fmt = (d: Date) => d.toLocaleDateString("en-US", { timeZone: "UTC",  year: "numeric", month: "short", day: "numeric" });
 ---
 <Base title="Posts">
   <section class="wrap narrow" style="padding-top:64px">

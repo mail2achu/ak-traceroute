@@ -1,0 +1,44 @@
+---
+// Before/after + impact tiles. Qualitative only (no invented numbers).
+const tiles = [
+  { t: "Days → minutes", d: "to a first quote and proposal" },
+  { t: "Consistent pricing", d: "same logic across the whole team" },
+  { t: "Numbers on the call", d: "credible estimates while the client is listening" },
+  { t: "Architects freed up", d: "less arithmetic, more solution design" },
+];
+---
+<div class="im">
+  <div class="race" aria-label="Before: hours of manual effort. After: minutes with the assistant.">
+    <div class="lane">
+      <span class="lbl mono">before</span>
+      <div class="track"><span class="fill slow"></span></div>
+      <span class="v mono">hours–days</span>
+    </div>
+    <div class="lane">
+      <span class="lbl mono">after</span>
+      <div class="track"><span class="fill fast"></span></div>
+      <span class="v mono acc">minutes</span>
+    </div>
+  </div>
+  <div class="tiles">
+    {tiles.map((t) => (
+      <div class="tile"><b>{t.t}</b><span>{t.d}</span></div>
+    ))}
+  </div>
+</div>
+<style>
+  .race { display: grid; gap: 12px; margin-bottom: 18px; }
+  .lane { display: grid; grid-template-columns: 60px 1fr 90px; gap: 12px; align-items: center; }
+  .lbl { font-size: .72rem; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+  .track { height: 14px; border-radius: 8px; background: #0a1120; border: 1px solid var(--line); overflow: hidden; }
+  .fill { display: block; height: 100%; border-radius: 8px; }
+  .slow { width: 100%; background: repeating-linear-gradient(90deg, #26385a 0 10px, #1b2840 10px 20px); }
+  .fast { width: 9%; background: linear-gradient(90deg, #3ee6c1, #5b8cff); box-shadow: 0 0 14px #3ee6c1; }
+  .v { font-size: .82rem; color: var(--muted); }
+  .v.acc { color: var(--accent); font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tile { border: 1px solid var(--line-2); border-radius: 10px; padding: 12px; background: #0a1120; display: flex; flex-direction: column; gap: 4px; }
+  .tile b { font-family: var(--display); font-size: .95rem; color: var(--fg); }
+  .tile span { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+  @media (max-width: 680px) { .tiles { grid-template-columns: 1fr 1fr; } }
+</style>

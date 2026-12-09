@@ -10,6 +10,7 @@
     "publish": "node scripts/publish.mjs"
   },
   "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "latest",
     "@astrojs/sitemap": "latest",
     "@fontsource-variable/inter": "^5.3.1",

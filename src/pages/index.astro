@@ -14,7 +14,7 @@ const activeCount = certifications.filter((c) => c.status === "Active").length;
 const earned = certifications.filter((c) => c.status !== "Planned").length;
 const years = new Date().getFullYear() - 2015; // first certification (CCNA) — CHECK
 const nowRole = timeline.find((t) => t.type === "Role");
-const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+const fmt = (d: Date) => d.toLocaleDateString("en-US", { timeZone: "UTC",  month: "short", year: "numeric" });
 
 const stats = [
   { v: `${years}+`, k: "years in networking & security" },

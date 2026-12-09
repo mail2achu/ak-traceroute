@@ -1,0 +1,123 @@
+---
+title: "From days to minutes: building a multi-agent AI assistant for pre-sales quotes"
+description: "How I designed a multi-agent AI assistant with Microsoft Copilot Studio that turns customer information into a quote and proposal in minutes, and why every output is still checked before it reaches a client."
+date: 2026-12-09
+category: Project
+featured: true
+---
+import Figure from "../../components/post/Figure.astro";
+import QuoteFlow from "../../components/post/QuoteFlow.astro";
+import AgentArchitecture from "../../components/post/AgentArchitecture.astro";
+import QuoteMock from "../../components/post/QuoteMock.astro";
+import ReviewGate from "../../components/post/ReviewGate.astro";
+import Principles from "../../components/post/Principles.astro";
+import EvalLoop from "../../components/post/EvalLoop.astro";
+import Evolution from "../../components/post/Evolution.astro";
+import Impact from "../../components/post/Impact.astro";
+
+Ask any sales or pre-sales team what slows a deal down, and one answer comes up again and again: **getting numbers in front of the client.**
+
+Before anyone can quote, someone has to understand the customer's environment, work out which services fit, price them correctly and turn it all into a proposal. Done by hand, that takes hours, and often days, while the client waits and the momentum fades.
+
+I set out to cut that work down to minutes without giving up the accuracy clients expect. The result is a **multi-agent AI assistant** that sales reps and solution architects use right inside **Microsoft Teams** and **Microsoft 365 Copilot**.
+
+<Figure label="fig 1 · what goes in, what comes out" caption="Whatever information you have goes in; a quote and a branded proposal come out, ready for review.">
+  <QuoteFlow />
+</Figure>
+
+## What it does
+
+You start with whatever you have: details of the customer's environment, a list of requirements, notes from a call, or even a single sentence describing the client.
+
+The assistant analyses it, separates what needs to be quoted from what doesn't, and **flags anything it can't identify instead of guessing**. It then recommends the right services, prices them from approved sources only, and produces two things:
+
+- a **quote**, with line items and monthly and annual totals, and anything it couldn't identify clearly marked as *not priced*
+- a **branded proposal presentation** built on the company template
+
+<Figure label="fig 2 · what it produces" caption="A draft quote and proposal. Unknown items are flagged, never guessed. Values hidden.">
+  <QuoteMock />
+</Figure>
+
+There's also a fast mode for **live client calls**: it gives instant estimates without follow-up questions, so the conversation can move forward while the client is still on the line.
+
+## How it's built
+
+It started as a single **Microsoft 365 Copilot agent** with structured instructions and the pricing and service catalogue as knowledge. That proved the idea worked. As the requirements grew, I rebuilt it in **Microsoft Copilot Studio** as a set of cooperating agents and workflows:
+
+<Figure label="fig 3 · architecture" caption="A coordinator routes each request to the right specialist. Every agent works only from approved sources.">
+  <AgentArchitecture />
+</Figure>
+
+A **coordinator agent** works out what the user is asking for and routes it to one of **five specialist agents**. One handles quick estimates, one recommends the right services, and three specialise in pricing different types of customer environment. Splitting the work this way keeps each agent focused, and much easier to test and improve.
+
+Behind the agents are **workflows** that make the output dependable:
+
+- **Calculations run through a code interpreter**, not the language model, so the totals add up.
+- **Proposals are filled into a fixed brand template**, so every document looks the same no matter who created it.
+
+## AI drafts, people decide
+
+This is the part I care about most. The assistant is fast, but its output is **AI-generated**, and a number that reaches a client has to be right. So nothing goes straight from the agent to a customer: every quote is **checked more than once** first.
+
+The workflow follows the pattern that's becoming standard for AI in quoting: **let the AI draft, let rules check, let people decide.**
+
+<Figure label="fig 4 · from draft to client" caption="The AI drafts in minutes. Automated guardrails check the numbers. A person approves before anything reaches the client.">
+  <ReviewGate />
+</Figure>
+
+1. **Intake and draft:** the agents read whatever input they're given and produce a draft quote and proposal.
+2. **Guardrail checks:** fixed rules, not the AI, confirm that every price comes from an approved source, the totals are correct, and nothing unidentified has been priced.
+3. **Routing by risk:** a standard quote goes to pre-sales for review. Anything flagged or unusual is escalated to an expert.
+4. **Human approval:** a person validates the numbers and approves the quote before it's sent to the client.
+5. **Feedback:** corrections made by reviewers feed back into the instructions and the test set, so the agents get better over time.
+
+The AI removes the slow, repetitive part of the work. People stay responsible for what the client receives.
+
+## The rules that make it trustworthy
+
+A pricing tool that's right most of the time isn't good enough, because sales teams stop trusting it the first time a number is wrong. Three principles shaped every decision:
+
+<Figure label="fig 5 · design principles">
+  <Principles />
+</Figure>
+
+## Testing it like software
+
+Because the instructions are treated as code, every change goes through the same loop before it reaches users: a **test set of 20+ evaluation cases**, a **custom grader that checks business rules**, and a **pilot with a small group** before the wider release.
+
+<Figure label="fig 6 · release loop" caption="No change reaches the whole team without passing the evaluation set and a pilot first.">
+  <EvalLoop />
+</Figure>
+
+The biggest lesson for me: **small changes to AI instructions can break things in unexpected places.** A tweak meant for one scenario can quietly change the answer in another. An automated test set catches that in minutes. Without one, you only find out when a wrong number is already in front of someone.
+
+## The impact
+
+<Figure label="fig 7 · impact">
+  <Impact />
+</Figure>
+
+The biggest change isn't only speed. Everyone now prices **the same way, from the same approved sources**, and solution architects get their time back for the work that needs them: designing the solution.
+
+## Where it's heading
+
+<Figure label="fig 8 · evolution">
+  <Evolution />
+</Figure>
+
+Next, I plan to move more of the pricing out of the model and into **deterministic Power Automate workflows**, and to connect the assistant to the systems around it, so its output drops straight into the existing sales process.
+
+## Tech stack
+
+<ul class="chips">
+  <li class="chip">Microsoft 365 Copilot</li>
+  <li class="chip">Copilot Studio · multi-agent</li>
+  <li class="chip">Generative orchestration</li>
+  <li class="chip">Copilot Studio evaluation</li>
+  <li class="chip">Power Automate</li>
+  <li class="chip">Code Interpreter</li>
+  <li class="chip">SharePoint</li>
+  <li class="chip">PowerPoint templating</li>
+</ul>
+
+If you're building AI agents for pre-sales or quoting, or thinking about it, I'd be happy to compare notes. [Find me on LinkedIn](https://www.linkedin.com/in/achyuth-kalyan-a-p-59a96770).
